@@ -1,0 +1,42 @@
+
+name: Build Phantom League 27 APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/android-build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get project files
+        uses: actions/checkout@v4
+
+      - name: Extract game project
+        run: |
+          unzip -o Phantom_League_27_Cloud_Build.zip -d extracted
+          find extracted -name gradlew -type f
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Build APK
+        run: |
+          cd extracted/Phantom_League_27_Android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Save APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Phantom-League-27-APK
+          path: extracted/Phantom_League_27_Android/app/build/outputs/apk/debug/*.apk
